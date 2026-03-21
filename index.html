@@ -3,821 +3,666 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MedCore Pro | Hospital SaaS</title>
+    <title>Medivance | Hospital Management System</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         :root {
             --primary: #2563eb;
             --primary-dark: #1e40af;
             --secondary: #64748b;
-            --success: #10b981;
+            --success: #22c55e;
             --danger: #ef4444;
             --warning: #f59e0b;
-            --bg-main: #f8fafc;
+            --bg-body: #f8fafc;
             --bg-card: #ffffff;
-            --sidebar: #0f172a;
-            --sidebar-text: #94a3b8;
-            --sidebar-active: #334155;
             --text-main: #1e293b;
+            --text-muted: #64748b;
             --border: #e2e8f0;
-            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --sidebar-width: 260px;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-        body { background-color: var(--bg-main); color: var(--text-main); overflow: hidden; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+        body { background-color: var(--bg-body); color: var(--text-main); overflow-x: hidden; }
 
-        /* --- LOGIN PAGE --- */
-        #loginPage {
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        /* Auth Styles */
+        #auth-container {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
         }
         .login-card {
-            background: white;
-            padding: 2.5rem;
-            border-radius: 1rem;
-            box-shadow: var(--shadow);
-            width: 100%;
-            max-width: 400px;
+            background: white; padding: 2.5rem; border-radius: 1rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            width: 100%; max-width: 400px;
         }
-        .login-card h2 { margin-bottom: 1.5rem; color: var(--sidebar); text-align: center; }
-        .form-group { margin-bottom: 1rem; }
+        .login-card h2 { margin-bottom: 1.5rem; text-align: center; color: var(--primary-dark); }
+        .form-group { margin-bottom: 1.25rem; }
         .form-group label { display: block; margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 500; }
-        .form-group input { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; outline: none; }
-        .btn-login { width: 100%; padding: 0.75rem; background: var(--primary); color: white; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
-        .btn-login:hover { background: var(--primary-dark); }
-
-        /* --- MAIN LAYOUT --- */
-        #appShell { display: none; height: 100vh; grid-template-columns: 260px 1fr; }
-        
-        /* Sidebar */
-        aside { background: var(--sidebar); color: white; display: flex; flex-direction: column; padding: 1.5rem 0; }
-        .brand { padding: 0 1.5rem 2rem; font-size: 1.5rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 10px; }
-        .nav-list { list-style: none; flex: 1; }
-        .nav-item { 
-            padding: 0.75rem 1.5rem; 
-            color: var(--sidebar-text); 
-            cursor: pointer; 
-            display: flex; 
-            align-items: center; 
-            gap: 12px;
-            transition: 0.2s;
+        .form-control {
+            width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; outline: none; transition: border 0.2s;
         }
-        .nav-item:hover { color: white; background: var(--sidebar-active); }
-        .nav-item.active { color: white; background: var(--primary); }
-        .nav-item.hidden { display: none; }
-
-        /* Main Content */
-        main { display: flex; flex-direction: column; overflow: hidden; }
-        header { 
-            height: 64px; 
-            background: white; 
-            border-bottom: 1px solid var(--border); 
-            display: flex; 
-            align-items: center; 
-            justify-content: space-between; 
-            padding: 0 2rem; 
+        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        .btn {
+            width: 100%; padding: 0.75rem; border: none; border-radius: 0.5rem; cursor: pointer; font-weight: 600; transition: opacity 0.2s;
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
         }
-        .page-content  { flex: 1; overflow-y: auto; padding: 2rem; }
-        
-        .section { display: none; }
-        
-        .section.active { display: block; }
-        
-
-        /* --- UI COMPONENTS --- */
-        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
-        .card { background: white; padding: 1.5rem; border-radius: 0.75rem; box-shadow: var(--shadow); border: 1px solid var(--border); }
-        .stat-card h3 { font-size: 0.875rem; color: var(--secondary); margin-bottom: 0.5rem; }
-        .stat-card .value { font-size: 1.5rem; font-weight: 700; }
-
-        .data-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-        .data-table th { text-align: left; padding: 1rem; background: #f8fafc; border-bottom: 2px solid var(--border); font-size: 0.875rem; color: var(--secondary); }
-        .data-table td { padding: 1rem; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
-        
-        .badge { padding: 0.25rem 0.6rem; border-radius: 1rem; font-size: 0.75rem; font-weight: 600; }
-        .badge-success { background: #dcfce7; color: #15803d; }
-        .badge-warning { background: #fef9c3; color: #854d0e; }
-        .badge-danger { background: #fee2e2; color: #b91c1c; }
-
-        .btn { padding: 0.5rem 1rem; border-radius: 0.4rem; cursor: pointer; border: none; font-size: 0.875rem; transition: 0.2s; }
         .btn-primary { background: var(--primary); color: white; }
-        .btn-outline { border: 1px solid var(--border); background: transparent; }
-        
-        .modal { 
-            display: none; position: fixed; top:0; left:0; width: 100%; height: 100%; 
-            background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; 
-        }
-        .modal-content { background: white; padding: 2rem; border-radius: 0.75rem; width: 450px; }
+        .btn-primary:hover { opacity: 0.9; }
 
-        .chart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
-        .activity-item { display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--border); }
-        .activity-time { font-size: 0.75rem; color: var(--secondary); min-width: 80px; }
+        /* Layout */
+        #main-layout { display: none; min-height: 100vh; }
+        .sidebar {
+            width: var(--sidebar-width); background: #0f172a; color: white; height: 100vh;
+            position: fixed; left: 0; top: 0; padding: 1.5rem 1rem; overflow-y: auto; z-index: 100;
+        }
+        .sidebar-brand { font-size: 1.5rem; font-weight: 700; margin-bottom: 2rem; display: flex; align-items: center; gap: 0.75rem; color: #3b82f6; }
+        .nav-link {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: #94a3b8;
+            text-decoration: none; border-radius: 0.5rem; margin-bottom: 0.25rem; transition: 0.2s; cursor: pointer;
+        }
+        .nav-link:hover, .nav-link.active { background: #1e293b; color: white; }
+        .nav-link i { width: 20px; text-align: center; }
+
+        .content { margin-left: var(--sidebar-width); padding: 2rem; width: calc(100% - var(--sidebar-width)); }
+        .top-bar {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;
+            background: white; padding: 1rem 2rem; margin: -2rem -2rem 2rem -2rem; border-bottom: 1px solid var(--border);
+        }
+
+        /* Dashboard Components */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 1.5rem; border-radius: 0.75rem; border: 1px solid var(--border); transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-card h3 { font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+        .stat-card .value { font-size: 1.875rem; font-weight: 700; }
+
+        .card { background: white; border-radius: 0.75rem; border: 1px solid var(--border); margin-bottom: 1.5rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .card-header { padding: 1.25rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #fafafa; }
+        .card-body { padding: 1.25rem; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 1rem; border-bottom: 2px solid var(--border); color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.025em; }
+        td { padding: 1rem; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+        tr:hover { background-color: #f9fafb; }
+
+        .badge { padding: 0.35rem 0.75rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+        .badge-success { background: #dcfce7; color: #15803d; }
+        .badge-danger { background: #fee2e2; color: #b91c1c; }
+        .badge-warning { background: #fef3c7; color: #b45309; }
+        .badge-info { background: #dbeafe; color: #1d4ed8; }
+
+        .section { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 1000;
+        }
+        .modal-content { background: white; padding: 2rem; border-radius: 1rem; width: 100%; max-width: 500px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+
+        .vitals-box { display: flex; align-items: center; gap: 0.5rem; color: var(--danger); font-weight: 800; background: #fff1f2; padding: 0.5rem 1rem; border-radius: 0.5rem; }
+        .pulse { animation: pulse 0.8s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
     </style>
 </head>
 <body>
 
-    <div id="loginPage">
+    <div id="auth-container">
         <div class="login-card">
-            <h2>MedCore Login</h2>
-            <div class="form-group">
-                <label>Email Address</label>
-                <input type="email" id="loginEmail" placeholder="admin@hospital.com">
+            <div style="text-align: center; margin-bottom: 1rem; color: var(--primary);">
+                <i class="fas fa-hospital-symbol fa-3x"></i>
             </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="loginPass" placeholder="admin123">
+            <h2>Medivance HMS</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="login-email" class="form-control" placeholder="admin@hospital.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-pass" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+            </form>
+            <div style="margin-top: 1.5rem; font-size: 0.8rem; color: #64748b; line-height: 1.6; text-align: center;">
+                <b>Demo Access:</b><br>
+                Admin: admin@hospital.com / admin123<br>
+                Doctor: doctor@hospital.com / doctor123<br>
+                Nurse: nurse@hospital.com / nurse123
             </div>
-            <button class="btn-login" onclick="auth.login()">Sign In</button>
-            <p style="font-size: 0.7rem; color: #64748b; margin-top: 1rem; text-align: center;">
-                Admin: admin@hospital.com | Doctor: doctor@hospital.com | Nurse: nurse@hospital.com <br>
-                Password: role + 123
-            </p>
         </div>
     </div>
 
-    <div id="appShell">
-        <aside>
-            <div class="brand"><i data-lucide="activity"></i> MedCore</div>
-            <ul class="nav-list">
-                <li class="nav-item active" onclick="router.navigate('dashboard')" data-permission="all">
-                    <i data-lucide="layout-dashboard"></i> Dashboard
-                </li>
-                <li class="nav-item" onclick="router.navigate('patients')" data-permission="all">
-                    <i data-lucide="users"></i> Patients
-                </li>
-                <li class="nav-item" onclick="router.navigate('prescriptions')" data-permission="doctor">
-<i data-lucide="pill"></i> Prescription Pad
-</li>
-                <li class="nav-item" onclick="router.navigate('appointments')" data-permission="all">
-                    <i data-lucide="calendar"></i> Appointments
-                </li>
-                <li class="nav-item" onclick="router.navigate('staff')" data-permission="admin">
-                    <i data-lucide="user-cog"></i> Staff Management
-                </li>
-                <li class="nav-item" onclick="router.navigate('billing')" data-permission="admin">
-                    <i data-lucide="credit-card"></i> Billing & Invoices
-                </li>
-                <li class="nav-item" onclick="router.navigate('analytics')" data-permission="admin doctor">
-                    <i data-lucide="bar-chart-3"></i> Analytics
-                </li>
-                <li class="nav-item" onclick="router.navigate('activity')" data-permission="admin">
-                    <i data-lucide="history"></i> Activity Logs
-                </li>
-                <li class="nav-item" onclick="router.navigate('settings')" data-permission="admin">
-                    <i data-lucide="settings"></i> Settings
-                </li>
-            </ul>
-            <div class="nav-item" onclick="auth.logout()" style="margin-top: auto;">
-                <i data-lucide="log-out"></i> Logout
+    <div id="main-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fas fa-hand-holding-medical"></i>
+                <span>Medivance</span>
             </div>
+            <nav id="sidebar-nav">
+                <a class="nav-link active" data-section="dashboard"><i class="fas fa-chart-pie"></i> Dashboard</a>
+                <a class="nav-link" data-section="patients"><i class="fas fa-user-injured"></i> Patients</a>
+                <a class="nav-link" data-section="appointments"><i class="fas fa-calendar-alt"></i> Appointments</a>
+                <a class="nav-link" data-section="staff"><i class="fas fa-users-cog"></i> Staff Management</a>
+                <a class="nav-link" data-section="pharmacy"><i class="fas fa-pills"></i> Pharmacy</a>
+                <a class="nav-link" data-section="laboratory"><i class="fas fa-flask"></i> Laboratory</a>
+                <a class="nav-link" data-section="billing"><i class="fas fa-file-invoice-dollar"></i> Billing & Payroll</a>
+                <a class="nav-link" data-section="ward"><i class="fas fa-procedures"></i> Ward Management</a>
+                <a class="nav-link" data-section="emergency"><i class="fas fa-ambulance"></i> Emergency</a>
+                <a class="nav-link" data-section="prescription"><i class="fas fa-prescription"></i> Prescription Pad</a>
+                <a class="nav-link" data-section="analytics"><i class="fas fa-chart-line"></i> Analytics</a>
+                <a class="nav-link" data-section="logs"><i class="fas fa-history"></i> Activity Logs</a>
+                <a class="nav-link" data-section="settings"><i class="fas fa-cog"></i> Settings</a>
+            </nav>
         </aside>
 
-        <main>
-            <header>
-                <div style="background:black;color:red;padding:5px 10px;border-radius:5px;font-family:monospace">
-♥ HR: <span id="liveHR">72</span> bpm
-</div>
-                <h3 id="pageTitle">Dashboard Overview</h3>
-                <div style="display: flex; align-items: center; gap: 1rem;">
-                    <span id="userBadge" class="badge badge-success">Admin</span>
-                    <strong id="userNameDisplay">User Name</strong>
+        <main class="content">
+            <header class="top-bar">
+                <h2 id="section-title">Dashboard</h2>
+                <div style="display: flex; align-items: center; gap: 1.5rem;">
+                    <div class="vitals-box">
+                        <i class="fas fa-heartbeat pulse"></i> <span id="live-bpm">72</span> BPM
+                    </div>
+                    <div style="text-align: right;">
+                        <div id="user-display" style="font-weight: 700; color: var(--primary);">Administrator</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Main Campus</div>
+                    </div>
+                    <button onclick="logout()" class="btn" style="background: #fee2e2; color: #b91c1c; padding: 0.5rem 1rem; border: 1px solid #fecaca;">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
                 </div>
             </header>
 
-            <div class="page-content">
-                <section id="dashboardSection" class="section active">
-                    <div class="stats-grid">
-                        <div class="card stat-card">
-                            <h3>Appointments Today</h3>
-                            <div class="value" id="statTodayAppts">0</div>
-                        </div>
-                        <div class="card">
-    <h4>Staff Duty Roster</h4>
-    <table class="data-table" id="staffRosterTable">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Role</th>
-                <th>Shift</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
-</div>
-                        <div class="card stat-card">
-                            <h3>Active Patients</h3>
-                            <div class="value" id="statActivePatients">0</div>
-                        </div>
-                        <div class="card stat-card">
-                            <h3>Urgent Alerts</h3>
-                            <div class="value" id="statUrgent" style="color: var(--danger)">0</div>
-                        </div>
-                        <div class="card stat-card">
-                            <h3>Doctors On Duty</h3>
-                            <div class="value" id="statDoctorsOn">0</div>
-                        </div>
-                    </div>
-                    <div class="chart-grid">
-                        <div class="card">
-                            <div style="display:flex; justify-content: space-between; margin-bottom: 1rem;">
-                                <h4>Recent Patients</h4>
-                                <button class="btn btn-outline" onclick="router.navigate('patients')">View All</button>
-                            </div>
-                            <table class="data-table" id="miniPatientTable">
-                                <thead><tr><th>Name</th><th>Condition</th><th>Status</th></tr></thead>
-                                <tbody></tbody>
-                            </table>
-                        </div>
-                        <div class="card">
-                            <h4>Critical Alerts</h4>
-                            <div id="criticalAlertList" style="margin-top: 1rem;"></div>
-                        </div>
+            <section id="dashboard" class="section active">
+                <div class="stats-grid">
+                    <div class="stat-card"><h3>Total Patients</h3><div class="value" id="stat-patients">0</div></div>
+                    <div class="stat-card"><h3>Today's Apps</h3><div class="value" id="stat-appointments">0</div></div>
+                    <div class="stat-card"><h3>Doctors Duty</h3><div class="value" id="stat-doctors">0</div></div>
+                    <div class="stat-card"><h3>Critical Alerts</h3><div class="value" style="color: var(--danger)" id="stat-critical">0</div></div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem;">
+                    <div class="card">
+                        <div class="card-header">Recent Patient Admissions</div>
+                        <div class="card-body"><table id="recent-patients-table"><thead><tr><th>Name</th><th>Condition</th><th>Status</th></tr></thead><tbody></tbody></table></div>
                     </div>
                     <div class="card">
-<h4>Live Vitals Monitor</h4>
-<canvas id="vitalsChart"></canvas>
-</div>
-                </section>
+                        <div class="card-header">Current Staff Shift</div>
+                        <div class="card-body"><table id="staff-roster-table"><thead><tr><th>Staff</th><th>Shift</th></tr></thead><tbody></tbody></table></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Live ICU Patient Vitals (Simulated)</div>
+                    <div class="card-body"><canvas id="vitalsChart" height="80"></canvas></div>
+                </div>
+            </section>
 
-                <section id="patientsSection" class="section">
-                    <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-                        <h3>Patient Management</h3>
-                        <button class="btn btn-primary" onclick="patients.openModal()">+ Add Patient</button>
+            <section id="patients" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <input type="text" class="form-control" style="width: 350px;" placeholder="Search by name, ID or condition..." onkeyup="searchTable('patient-table', this.value)">
+                        <button class="btn btn-primary" onclick="openModal('patient-modal')"><i class="fas fa-plus"></i> New Patient</button>
                     </div>
-                    <div class="card">
-                        <input type="text" placeholder="Search patients..." style="width:100%; padding: 0.75rem; margin-bottom:1rem; border: 1px solid var(--border); border-radius: 0.5rem;" id="patientSearch">
-                        <table class="data-table" id="patientsTable">
-                            <thead><tr><th>Name</th><th>Age</th><th>Condition</th><th>Status</th><th>Actions</th></tr></thead>
+                    <div class="card-body">
+                        <table id="patient-table">
+                            <thead><tr><th>Patient Name</th><th>Age</th><th>Condition</th><th>Current Status</th><th>Actions</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>
-                </section>
+                </div>
+            </section>
 
-                <section id="appointmentsSection" class="section">
-                    <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-                        <h3>Schedule</h3>
-                        <button class="btn btn-primary" onclick="appointments.openModal()">Book Appointment</button>
-                    </div>
-                    <div class="card">
-                        <table class="data-table" id="appointmentsTable">
-                            <thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+            <section id="pharmacy" class="section">
+                <div class="card">
+                    <div class="card-header">Pharmacy & Drug Inventory</div>
+                    <div class="card-body">
+                        <table id="pharmacy-table">
+                            <thead><tr><th>Drug Name</th><th>Stock Level</th><th>Expiry Date</th><th>Stock Status</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>
-                </section>
+                </div>
+            </section>
 
-                <section id="staffSection" class="section">
-                    <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-                        <h3>Staff Directory</h3>
-                        <button class="btn btn-primary" onclick="staff.openModal()">+ Add Staff</button>
-                    </div>
-                    <div class="card">
-                        <table class="data-table" id="staffTable">
-                            <thead><tr><th>Name</th><th>Role</th><th>Dept</th><th>Shift</th><th>Actions</th></tr></thead>
+            <section id="billing" class="section">
+                <div class="card">
+                    <div class="card-header">Invoice Management</div>
+                    <div class="card-body">
+                        <table id="billing-table">
+                            <thead><tr><th>Invoice #</th><th>Patient</th><th>Amount</th><th>Payment Status</th><th>Action</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>
-                </section>
+                </div>
+            </section>
 
-                <section id="billingSection" class="section">
-                    <h3>Billing & Invoices</h3>
-                    <div class="card" style="margin-top: 1.5rem;">
-                        <table class="data-table" id="billingTable">
-                            <thead><tr><th>Invoice ID</th><th>Patient</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+            <section id="appointments" class="section">
+                <div class="card">
+                    <div class="card-header">Appointment Schedule</div>
+                    <div class="card-body">
+                        <table id="appointments-table">
+                            <thead><tr><th>Patient</th><th>Consultant</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>
-                </section>
+                </div>
+            </section>
 
-                <section id="analyticsSection" class="section">
-                    <h3>Hospital Performance</h3>
-                    <div class="chart-grid" style="margin-top: 2rem; grid-template-columns: 1fr 1fr;">
-                        <div class="card"><canvas id="appointmentsChart"></canvas></div>
-                        <div class="card"><canvas id="revenueChart"></canvas></div>
+            <section id="staff" class="section">
+                <div class="card">
+                    <div class="card-header">Staff Management</div>
+                    <div class="card-body">
+                        <table id="staff-table">
+                            <thead><tr><th>Full Name</th><th>Designation</th><th>Department</th><th>Shift</th><th>Status</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
                     </div>
-                </section>
+                </div>
+            </section>
 
-                <section id="activitySection" class="section">
-                    <h3>System Activity Logs</h3>
-                    <div class="card" id="activityLogsContainer" style="margin-top: 1.5rem;"></div>
-                </section>
+            <section id="laboratory" class="section">
+                <div class="card">
+                    <div class="card-header">Lab Reports & Status</div>
+                    <div class="card-body">
+                        <table id="lab table">
+                            <thead><tr><th>Patient</th><th>Required Test</th><th>Progress</th><th>Result Summary</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
 
-                <section id="settingsSection" class="section">
-                    <h3>Global Settings</h3>
-                    <div class="card" style="margin-top: 1.5rem; max-width: 600px;">
+            <section id="ward" class="section">
+                <div class="card">
+                    <div class="card-header">Bed Occupancy Tracker</div>
+                    <div class="card-body">
+                        <table id="ward-table">
+                            <thead><tr><th>Ward Dept</th><th>Bed ID</th><th>Patient</th><th>Availability</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="emergency" class="section">
+                <div class="card">
+                    <div class="card-header">ER / Trauma Center Queue</div>
+                    <div class="card-body">
+                        <table id="emergency-table">
+                            <thead><tr><th>Patient</th><th>Triage Condition</th><th>Priority</th><th>Assigned MD</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="prescription" class="section">
+                <div class="card" style="max-width: 650px; margin: auto;">
+                    <div class="card-header">Digital Prescription Pad</div>
+                    <div class="card-body">
+                        <div class="form-group"><label>Patient Selection</label><select id="presc-patient" class="form-control"></select></div>
+                        <div class="form-group"><label>Medication & Dosage</label><input type="text" id="presc-med" class="form-control" placeholder="Amoxicillin 500mg - twice daily"></div>
+                        <div class="form-group"><label>Clinical Instructions</label><textarea id="presc-inst" class="form-control" rows="4" placeholder="Take after meals for 7 days..."></textarea></div>
+                        <button class="btn btn-primary" onclick="savePrescription()" style="width: 100%;">Generate & Send to Pharmacy</button>
+                    </div>
+                </div>
+            </section>
+
+           <section id="analytics" class="section">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
+                    <div class="card"><div class="card-header">Appointments Trend</div><div class="card-body"><canvas id="appsChart"></canvas></div></div>
+                    <div class="card"><div class="card-header">Hospital Revenue</div><div class="card-body"><canvas id="revChart"></canvas></div></div>
+                </div>
+            </section>
+
+            <section id="logs" class="section">
+                <div class="card">
+                    <div class="card-header">System-Wide Audit Logs</div>
+                    <div class="card-body">
+                        <table id="logs-table">
+                            <thead><tr><th>Timestamp</th><th>Action Performed</th><th>Operator</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="settings" class="section">
+                <div class="card" style="max-width: 600px;">
+                    <div class="card-header">General Hospital Settings</div>
+                    <div class="card-body">
+                        <div class="form-group"><label>Institutional Name</label><input type="text" class="form-control" id="hosp-name" value="Medivance General Hospital"></div>
                         <div class="form-group">
-                            <label>Hospital Name</label>
-                            <input type="text" value="MedCore Central Hospital">
+                            <label>Regional Timezone</label>
+                            <select class="form-control"><option>UTC +00:00 (GMT)</option><option>EST -05:00</option></select>
                         </div>
-                        <div class="form-group">
-                            <label>Timezone</label>
-                            <select style="width:100%; padding:0.75rem; border:1px solid var(--border); border-radius:0.5rem;">
-                                <option>GMT +0:00 (London)</option>
-                                <option selected>EST -5:00 (New York)</option>
-                            </select>
+                        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                            <button class="btn btn-primary" onclick="alert('Configuration Saved Successfully')">Save Settings</button>
+                            <button class="btn" style="background: var(--danger); color: white;" onclick="resetSystem()">Factory Reset Data</button>
                         </div>
-                        <button class="btn btn-primary">Save Settings</button>
                     </div>
-                </section>
-                </section>
-
-<section id="prescriptionsSection" class="section">
-
-<div class="card">
-
-<h3>Prescription Pad</h3>
-
-<div class="form-group">
-<label>Patient</label>
-<select id="prescPatient"></select>
-</div>
-
-<div class="form-group">
-<label>Medication & Dosage</label>
-<textarea id="prescMeds" rows="4"></textarea>
-</div>
-
-<div class="form-group">
-<label>Instructions</label>
-<textarea id="prescInst" rows="2"></textarea>
-</div>
-
-<button class="btn btn-primary" onclick="medical.savePrescription()">
-Issue Prescription
-</button>
-
-</div>
-
-</section>
-
-</div>
-            </div>
+                </div>
+            </section>
         </main>
     </div>
 
-    <div id="modalOverlay" class="modal">
-        <div class="modal-content" id="modalBody"></div>
+    <div id="patient-modal" class="modal">
+        <div class="modal-content">
+            <h3>Register New Patient</h3><br>
+            <div class="form-group"><label>Full Name</label><input type="text" id="p-name" class="form-control"></div>
+            <div class="form-group"><label>Age</label><input type="number" id="p-age" class="form-control"></div>
+            <div class="form-group"><label>Initial Diagnosis</label><input type="text" id="p-cond" class="form-control"></div>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button class="btn btn-primary" onclick="addPatient()">Confirm Registration</button>
+                <button class="btn" style="background: #e2e8f0;" onclick="closeModal('patient-modal')">Discard</button>
+            </div>
+        </div>
     </div>
 
+
     <script>
-        const medical = {
 
-initPrescription() {
+        // --- ROLE PERMISSIONS ---
+const rolePermissions = {
+    Admin: [
+        'dashboard','patients','appointments','staff','pharmacy',
+        'laboratory','billing','ward','emergency','prescription',
+        'analytics','logs','settings'
+    ],
+    Doctor: [
+        'dashboard','patients','appointments','laboratory',
+        'prescription','emergency'
+    ],
+    Nurse: [
+        'dashboard','patients','ward','emergency'
+    ]
+};
 
-const data = db.get()
-
-const sel = document.getElementById("prescPatient")
-
-sel.innerHTML = data.patients.map(p =>
-`<option>${p.name}</option>`
-).join("")
-
-},
-
-savePrescription(){
-
-const meds = document.getElementById("prescMeds").value
-
-if(!meds){
-alert("Enter medication")
-return
-}
-
-alert("Prescription saved and sent to pharmacy.")
-
-router.navigate("dashboard")
-
-}
-
-}
+// Store current logged-in role
+let currentUserRole = '';
 
 
-const simulation = {
-
-start(){
-
-const ctx = document.getElementById("vitalsChart").getContext("2d")
-
-const chart = new Chart(ctx,{
-type:"line",
-data:{
-labels:["","","","","","","","","",""],
-datasets:[{
-label:"ECG",
-data:[70,72,71,75,73,74,76,72,71,72],
-borderColor:"#ef4444",
-tension:0.4
-}]
-},
-options:{
-responsive:true,
-scales:{y:{min:60,max:100}}
-}
-})
-
-setInterval(()=>{
-
-const hr = 70 + Math.floor(Math.random()*10)
-
-document.getElementById("liveHR").innerText = hr
-
-chart.data.datasets[0].data.shift()
-
-chart.data.datasets[0].data.push(hr)
-
-chart.update()
-
-},2000)
-
-}
-
-}
-        // --- DATA STORE (Simulated DB) ---
-        const db = {
-            init() {
-                if(!localStorage.getItem('medcore_db')) {
-                    const initialData = {
-                        patients: [
-                            {id: 1, name: 'John Doe', age: 45, condition: 'Hypertension', status: 'Urgent'},
-                            {id: 2, name: 'Jane Smith', age: 32, condition: 'Post-Op', status: 'Stable'},
-                            {id: 3, name: 'Robert Brown', age: 67, condition: 'Cardiac Care', status: 'Critical'}
-                        ],
-                        appointments: [
-                            {id: 101, patient: 'John Doe', doctor: 'Dr. House', date: '2023-10-25', time: '10:00 AM', status: 'Confirmed'},
-                            {id: 102, patient: 'Jane Smith', doctor: 'Dr. Strange', date: '2023-10-25', time: '02:30 PM', status: 'Pending'}
-                        ],
-                        staff: [
-                            {id: 1, name: 'Dr. Gregory House', role: 'Doctor', dept: 'Diagnostics', shift: 'Day'},
-                            {id: 2, name: 'Nurse Joy', role: 'Nurse', dept: 'Pediatrics', shift: 'Night'}
-                        ],
-                        invoices: [
-                            {id: 'INV-1001', patient: 'John Doe', amount: 1250.00, status: 'Paid'},
-                            {id: 'INV-1002', patient: 'Robert Brown', amount: 4500.00, status: 'Unpaid'}
-                        ],
-                        logs: [
-                            {time: new Date().toISOString(), action: 'System Initialization', user: 'System'}
-                        ]
-                    };
-                    localStorage.setItem('medcore_db', JSON.stringify(initialData));
-                }
-            },
-            get() { return JSON.parse(localStorage.getItem('medcore_db')); },
-            save(data) { localStorage.setItem('medcore_db', JSON.stringify(data)); }
+        // --- UPGRADED SAMPLE DATA ---
+        const initialData = {
+            patients: [
+                { id: 1, name: "Johnathan Doe", age: 45, condition: "Severe Hypertension", status: "Stable" },
+                { id: 2, name: "Sarah Elizabeth Smith", age: 29, condition: "Post-Op Recovery (Cardiac)", status: "Critical" },
+                { id: 3, name: "Michael Ross", age: 62, condition: "Type 2 Diabetes", status: "Stable" },
+                { id: 4, name: "Emily Watson", age: 34, condition: "Migraine", status: "Stable" },
+                { id: 5, name: "Robert Blake", age: 50, condition: "Pneumonia", status: "Under Observation" }
+            ],
+            staff: [
+                { name: "Dr. Gregory House", role: "Sr. Consultant", dept: "Diagnostics", shift: "Day", status: "On Duty" },
+                { name: "Dr. James Wilson", role: "Oncologist", dept: "Oncology", shift: "Day", status: "On Duty" },
+                { name: "Nurse Joy Parker", role: "Head Nurse", dept: "General Ward", shift: "Night", status: "Off Duty" },
+                { name: "Admin Sarah Chen", role: "Admin Manager", dept: "Management", shift: "Day", status: "On Duty" },
+                { name: "Dr. Lisa Cuddy", role: "Dean of Medicine", dept: "Management", shift: "Day", status: "On Duty" }
+            ],
+            pharmacy: [
+                { drug: "Paracetamol 500mg", stock: 150, expiry: "2026-12-10" },
+                { drug: "Amoxicillin 250mg", stock: 8, expiry: "2026-05-20" },
+                { drug: "Insulin Humalog", stock: 25, expiry: "2027-01-15" },
+                { drug: "Ibuprofen 400mg", stock: 45, expiry: "2025-02-15" },
+                { drug: "Cough Syrup (Benylin)", stock: 95, expiry: "2026-08-11" }
+            ],
+            appointments: [
+                { patient: "Johnathan Doe", doctor: "Dr. House", date: "2026-03-21", time: "10:30 AM", status: "Confirmed" },
+                { patient: "Michael Ross", doctor: "Dr. Wilson", date: "2026-03-21", time: "02:15 PM", status: "Pending" },
+                { patient: "Emily Watson", doctor: "Dr. House", date: "2026-03-22", time: "09:00 AM", status: "Confirmed" }
+            ],
+            billing: [
+                { id: "INV-8801", patient: "Johnathan Doe", amount: 1250, status: "Paid" },
+                { id: "INV-8802", patient: "Sarah Smith", amount: 4800, status: "Unpaid" },
+                { id: "INV-8803", patient: "Emily Watson", amount: 320, status: "Paid" }
+            ],
+            laboratory: [
+                { patient: "Johnathan Doe", test: "Complete Blood Count", status: "Completed", result: "Normal range" },
+                { patient: "Sarah Smith", test: "Chest X-Ray", status: "Pending", result: "Awaiting Radiologist" },
+                { patient: "Robert Blake", test: "PCR Malaria Test", status: "Completed", result: "Negative" }
+            ],
+            ward: [
+                { ward: "ICU A", bed: "Bed-01", patient: "Sarah Smith", status: "Occupied" },
+                { ward: "General Ward B", bed: "Bed-204", patient: "-", status: "Available" },
+                { ward: "Emergency Ward", bed: "Bed-005", patient: "Robert Blake", status: "Occupied" }
+            ],
+            emergency: [
+                { patient: "Robert Blake", condition: "Acute Resp. Distress", priority: "Critical", doctor: "Dr. House" },
+                { patient: "Unknown Male (John Doe)", condition: "Major Trauma", priority: "High", doctor: "Dr. Chase" }
+            ],
+            logs: [
+                { time: "2026-03-21 08:00 AM", action: "System Boot Initialized", user: "System" },
+                { time: "2026-03-21 09:15 AM", action: "Patient Sarah Smith moved to ICU", user: "Nurse Joy" }
+            ]
         };
 
-        // --- AUTHENTICATION ---
-        const auth = {
-            login() {
-                const email = document.getElementById('loginEmail').value;
-                const pass = document.getElementById('loginPass').value;
-                
-                const users = {
-                    'admin@hospital.com': {name: 'Principal Admin', role: 'admin', pass: 'admin123'},
-                    'doctor@hospital.com': {name: 'Dr. James Wilson', role: 'doctor', pass: 'doctor123'},
-                    'nurse@hospital.com': {name: 'Nurse Ratched', role: 'nurse', pass: 'nurse123'}
-                };
-
-                if(users[email] && users[email].pass === pass) {
-                    const user = users[email];
-                    localStorage.setItem('medcore_session', JSON.stringify(user));
-                    this.initApp();
-                } else {
-                    alert('Invalid credentials');
-                }
+        const storage = {
+            get: (key) => {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : initialData[key];
             },
-            logout() {
-                localStorage.removeItem('medcore_session');
-                location.reload();
-            },
-            initApp() {
-                const session = JSON.parse(localStorage.getItem('medcore_session'));
-                if(session) {
-                    document.getElementById('loginPage').style.display = 'none';
-                    document.getElementById('appShell').style.display = 'grid';
-                    document.getElementById('userNameDisplay').innerText = session.name;
-                    document.getElementById('userBadge').innerText = session.role.toUpperCase();
-                    
-                    // RBAC: Hide elements based on role
-                    document.querySelectorAll('.nav-item').forEach(item => {
-                        const permission = item.dataset.permission;
-                        if(permission !== 'all' && !permission.includes(session.role)) {
-                            item.classList.add('hidden');
-                        }
-                    });
-
-                    router.navigate('dashboard');
-                    lucide.createIcons();
-                }
-            }
+            set: (key, val) => localStorage.setItem(key, JSON.stringify(val))
         };
 
-        // --- ROUTER ---
-        const router = {
-            navigate(pageId) {
+        // Initialize Database on startup
+        function bootstrapData() {
+            Object.keys(initialData).forEach(key => {
+                if (!localStorage.getItem(key)) {
+                    storage.set(key, initialData[key]);
+                }
+            });
+        }
+        bootstrapData();
+
+        // --- AUTH LOGIC ---
+        document.getElementById('login-form').onsubmit = (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+            let role = '';
+            if(email === 'admin@hospital.com' && pass === 'admin123') role = 'Admin';
+            else if(email === 'doctor@hospital.com' && pass === 'doctor123') role = 'Doctor';
+            else if(email === 'nurse@hospital.com' && pass === 'nurse123') role = 'Nurse';
+            
+            if(role) {
+    currentUserRole = role; // ✅ ADD THIS LINE
+
+                document.getElementById('auth-container').style.display = 'none';
+                document.getElementById('main-layout').style.display = 'block';
+                document.getElementById('user-display').innerText = role + " Account";
+
+                 applyRoleAccess(); // 👈 HERE
+                 
+                addLog('User Login Successful', role);
+                initDashboard();
+                renderSection('dashboard');
+            } else { alert('Incorrect credentials. Please check the hints below the login form.'); }
+        };
+
+        function logout() { location.reload(); }
+
+        function applyRoleAccess() {
+    const allowedSections = rolePermissions[currentUserRole];
+
+    document.querySelectorAll('.nav-link').forEach(link => {
+        const section = link.getAttribute('data-section');
+
+        if (!allowedSections.includes(section)) {
+            link.style.display = 'none';
+        } else {
+            link.style.display = 'flex';
+        }
+    });
+}
+
+        // --- NAVIGATION & RENDERING ---
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.onclick = function() {
+                const sectionId = this.getAttribute('data-section');
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
                 document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-                
-                document.getElementById(pageId + 'Section').classList.add('active');
-                document.getElementById('pageTitle').innerText = pageId.charAt(0).toUpperCase() + pageId.slice(1);
-                
-                // Active link styling
-                const targetNav = [...document.querySelectorAll('.nav-item')].find(n => n.innerText.toLowerCase().includes(pageId));
-                if(targetNav) targetNav.classList.add('active');
+                document.getElementById(sectionId).classList.add('active');
+                document.getElementById('section-title').innerText = this.innerText;
+                renderSection(sectionId);
+            };
+        });
 
-                this.loadPageData(pageId);
-            },
-            loadPageData(pageId) {
-                 switch(pageId) {
-    case 'dashboard':
-    dashboard.render();
-    setTimeout(()=>simulation.start(),200);
-break;
-    case 'patients': patients.render(); break;
-    case 'appointments': appointments.render(); break;
-    case 'staff': staff.render(); break;
-    case 'billing': billing.render(); break;
-    case 'analytics': analytics.render(); break;
-    case 'activity': activity.render(); break;
-    case 'prescriptions': medical.initPrescription(); break;
+        function renderSection(id) {
+            const allowedSections = rolePermissions[currentUserRole];
+if (!allowedSections.includes(id)) {
+    alert('Access Denied 🚫');
+    return;
 }
-            }
-        };
-        const staffRoster = {
-    render() {
-        const data = db.get();
-        const tbody = document.getElementById('staffRosterTable').querySelector('tbody');
+            const container = document.querySelector(`#${id}-table tbody`) || document.querySelector(`#${id} tbody`);
+            const data = storage.get(id);
+            if (!container || !data) return;
 
-        if (!data.staff || data.staff.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color: var(--secondary)">No staff registered yet.</td></tr>`;
-            return;
+            let html = '';
+            if (id === 'patients') {
+                html = data.map(p => `<tr><td>${p.name}</td><td>${p.age}</td><td>${p.condition}</td><td><span class="badge ${p.status === 'Critical' ? 'badge-danger' : 'badge-success'}">${p.status}</span></td><td><button onclick="deleteItem('patients', ${p.id}, 'renderPatients')" style="color:var(--danger); border:none; background:none; cursor:pointer;"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+            } else if (id === 'pharmacy') {
+                html = data.map(d => {
+                    const expired = new Date(d.expiry) < new Date();
+                    let status = '<span class="badge badge-success">Available</span>';
+                    if(expired) status = '<span class="badge badge-danger">Expired</span>';
+                    else if(d.stock < 10) status = '<span class="badge badge-danger">Low Stock</span>';
+                    else if(d.stock < 30) status = '<span class="badge badge-warning">Running Low</span>';
+                    return `<tr><td>${d.drug}</td><td>${d.stock} Units</td><td>${d.expiry}</td><td>${status}</td></tr>`;
+                }).join('');
+            } else if (id === 'billing') {
+                html = data.map(b => `<tr><td>${b.id}</td><td>${b.patient}</td><td>$${b.amount}</td><td><span class="badge ${b.status === 'Paid' ? 'badge-success' : 'badge-warning'}">${b.status}</span></td><td>${b.status === 'Unpaid' ? `<button onclick="payInvoice('${b.id}')" class="btn" style="padding:2px 8px; font-size:10px; background:var(--primary); color:white;">Pay</button>` : '-'}</td></tr>`).join('');
+            } else if (id === 'staff') {
+                html = data.map(s => `<tr><td>${s.name}</td><td>${s.role}</td><td>${s.dept}</td><td>${s.shift}</td><td><span class="badge ${s.status === 'On Duty' ? 'badge-success' : 'badge-info'}">${s.status}</span></td></tr>`).join('');
+            } else if (id === 'laboratory') {
+                html = data.map(l => `<tr><td>${l.patient}</td><td>${l.test}</td><td><span class="badge ${l.status === 'Completed' ? 'badge-success' : 'badge-warning'}">${l.status}</span></td><td>${l.result}</td></tr>`).join('');
+            } else if (id === 'ward') {
+                html = data.map(w => `<tr><td>${w.ward}</td><td>${w.bed}</td><td>${w.patient}</td><td><span class="badge ${w.status === 'Occupied' ? 'badge-danger' : 'badge-success'}">${w.status}</span></td></tr>`).join('');
+            } else if (id === 'emergency') {
+                html = data.map(e => `<tr><td>${e.patient}</td><td>${e.condition}</td><td><span class="badge ${e.priority === 'Critical' ? 'badge-danger' : 'badge-warning'}">${e.priority}</span></td><td>${e.doctor}</td></tr>`).join('');
+            } else if (id === 'appointments') {
+                html = data.map(a => `<tr><td>${a.patient}</td><td>${a.doctor}</td><td>${a.date}</td><td>${a.time}</td><td><span class="badge badge-info">${a.status}</span></td></tr>`).join('');
+            } else if (id === 'logs') {
+                html = data.slice().reverse().map(l => `<tr><td>${l.time}</td><td>${l.action}</td><td>${l.user}</td></tr>`).join('');
+            } else if (id === 'prescription') {
+                loadPrescriptionData();
+                return;
+            } else if (id === 'analytics') {
+                renderCharts();
+                return;
+            }
+            container.innerHTML = html;
         }
 
-        tbody.innerHTML = data.staff.map(s => {
-
-            // Role-based badge colors
-            let roleColor = '';
-            switch (s.role.toLowerCase()) {
-                case 'doctor': roleColor = '#2563eb'; break;      // Blue
-                case 'nurse': roleColor = '#10b981'; break;       // Green
-                case 'admin': roleColor = '#8b5cf6'; break;       // Purple
-                default: roleColor = '#64748b';                   // Grey
-            }
-
-            return `
-            <tr style="transition: background 0.2s, transform 0.2s;">
-                <td>
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <div style="
-                            width:36px; 
-                            height:36px; 
-                            background: ${roleColor}; 
-                            color:white; 
-                            border-radius:50%; 
-                            display:flex; 
-                            align-items:center; 
-                            justify-content:center;
-                            font-size:0.85rem;
-                            font-weight:700;
-                        ">
-                            ${s.name.charAt(0)}
-                        </div>
-                        <strong>${s.name}</strong>
-                    </div>
-                </td>
-                <td><span style="background:${roleColor}; color:white; padding:0.25rem 0.5rem; border-radius:0.5rem; font-size:0.8rem; font-weight:600;">${s.role}</span></td>
-                <td>${s.shift}</td>
-                <td>
-                    <span class="badge ${s.shift === 'Day' ? 'badge-success' : 'badge-warning'}">
-                        ${s.shift === 'Day' ? 'On Duty' : 'Off Duty'}
-                    </span>
-                </td>
-            </tr>
-            `;
-        }).join('');
-
-        // Optional: add hover effect
-        document.querySelectorAll('#staffRosterTable tbody tr').forEach(tr => {
-            tr.addEventListener('mouseenter', () => tr.style.background = '#f1f5f9');
-            tr.addEventListener('mouseleave', () => tr.style.background = 'transparent');
-        });
-    }
-};
-    
-
-
-        // --- MODULES ---
-       const dashboard = {
-    render() {
-        const data = db.get();
-        document.getElementById('statTodayAppts').innerText = data.appointments.length;
-        document.getElementById('statActivePatients').innerText = data.patients.length;
-        document.getElementById('statUrgent').innerText = data.patients.filter(p => p.status === 'Critical').length;
-        document.getElementById('statDoctorsOn').innerText = data.staff.filter(s => s.role === 'Doctor').length;
-
-        // Mini patient table
-        const miniTable = document.querySelector('#miniPatientTable tbody');
-        miniTable.innerHTML = data.patients.slice(0, 5).map(p => `
-            <tr>
-                <td>${p.name}</td>
-                <td>${p.condition}</td>
-                <td><span class="badge badge-${this.getStatusClass(p.status)}">${p.status}</span></td>
-            </tr>
-        `).join('');
-
-        // Critical alerts
-        const alertList = document.getElementById('criticalAlertList');
-        alertList.innerHTML = data.patients.filter(p => p.status === 'Critical').map(p => `
-            <div style="padding:0.75rem; border-left:4px solid var(--danger); background:#fff5f5; margin-bottom:0.5rem; font-size:0.8rem">
-                <strong>${p.name}</strong> - Oxygen levels dropping
-            </div>
-        `).join('');
-
-        // ✅ Render staff roster
-        staffRoster.render();
-    },
-
-    getStatusClass(s) {
-        if(s === 'Urgent') return 'warning';
-        if(s === 'Critical') return 'danger';
-        return 'success';
-    }
-};
-
-        const patients = {
-            render() {
-                const data = db.get();
-                const tbody = document.querySelector('#patientsTable tbody');
-                tbody.innerHTML = data.patients.map(p => `
-                    <tr>
-                        <td><strong>${p.name}</strong></td>
-                        <td>${p.age}</td>
-                        <td>${p.condition}</td>
-                        <td><span class="badge badge-${dashboard.getStatusClass(p.status)}">${p.status}</span></td>
-                        <td>
-                            <button class="btn btn-outline" onclick="patients.delete(${p.id})">Delete</button>
-                        </td>
-                    </tr>
-                `).join('');
-            },
-            openModal() {
-                const modal = document.getElementById('modalOverlay');
-                const body = document.getElementById('modalBody');
-                body.innerHTML = `
-                    <h3>Register New Patient</h3><br>
-                    <div class="form-group">
-                        <label>Name</label><input type="text" id="newPatName">
-                    </div>
-                    <div class="form-group">
-                        <label>Age</label><input type="number" id="newPatAge">
-                    </div>
-                    <div class="form-group">
-                        <label>Condition</label><input type="text" id="newPatCond">
-                    </div>
-                    <div style="display:flex; gap:10px">
-                        <button class="btn btn-primary" onclick="patients.save()">Add Patient</button>
-                        <button class="btn btn-outline" onclick="ui.closeModal()">Cancel</button>
-                    </div>
-                `;
-                modal.style.display = 'flex';
-            },
-            save() {
-                const name = document.getElementById('newPatName').value;
-                const age = document.getElementById('newPatAge').value;
-                const cond = document.getElementById('newPatCond').value;
-                if(!name || !age) return;
-
-                const data = db.get();
-                data.patients.push({id: Date.now(), name, age, condition: cond, status: 'Stable'});
-                data.logs.push({time: new Date().toISOString(), action: `Added Patient: ${name}`, user: 'Admin'});
-                db.save(data);
-                ui.closeModal();
-                this.render();
-            },
-            delete(id) {
-                const data = db.get();
-                data.patients = data.patients.filter(p => p.id !== id);
-                db.save(data);
-                this.render();
-            }
-        };
-
-        const appointments = {
-            render() {
-                const data = db.get();
-                const tbody = document.querySelector('#appointmentsTable tbody');
-                tbody.innerHTML = data.appointments.map(a => `
-                    <tr>
-                        <td>${a.patient}</td>
-                        <td>${a.doctor}</td>
-                        <td>${a.date}</td>
-                        <td>${a.time}</td>
-                        <td><span class="badge badge-success">${a.status}</span></td>
-                        <td><button class="btn btn-outline">Cancel</button></td>
-                    </tr>
-                `).join('');
-            },
-            openModal() {
-                alert('Schedule logic simulated. Integrated with localStorage.');
-            }
-        };
-
-        const staff = {
-            render() {
-                const data = db.get();
-                const tbody = document.querySelector('#staffTable tbody');
-                tbody.innerHTML = data.staff.map(s => `
-                    <tr>
-                        <td>${s.name}</td>
-                        <td>${s.role}</td>
-                        <td>${s.dept}</td>
-                        <td>${s.shift}</td>
-                        <td><button class="btn btn-outline">Edit</button></td>
-                    </tr>
-                `).join('');
-            }
-        };
-
-        const billing = {
-            render() {
-                const data = db.get();
-                const tbody = document.querySelector('#billingTable tbody');
-                tbody.innerHTML = data.invoices.map(i => `
-                    <tr>
-                        <td>#${i.id}</td>
-                        <td>${i.patient}</td>
-                        <td>$${i.amount.toFixed(2)}</td>
-                        <td><span class="badge badge-${i.status === 'Paid' ? 'success' : 'danger'}">${i.status}</span></td>
-                        <td><button class="btn btn-primary" onclick="billing.markPaid('${i.id}')">Pay</button></td>
-                    </tr>
-                `).join('');
-            },
-            markPaid(id) {
-                const data = db.get();
-                const inv = data.invoices.find(i => i.id === id);
-                if(inv) inv.status = 'Paid';
-                db.save(data);
-                this.render();
-            }
-        };
-
-        const analytics = {
-            render() {
-                const ctx1 = document.getElementById('appointmentsChart').getContext('2d');
-                const ctx2 = document.getElementById('revenueChart').getContext('2d');
-
-                new Chart(ctx1, {
+        // --- DASHBOARD HELPERS ---
+        let vitalsChart;
+        function initDashboard() {
+            const p = storage.get('patients');
+            const a = storage.get('appointments');
+            const s = storage.get('staff');
+            document.getElementById('stat-patients').innerText = p.length;
+            document.getElementById('stat-appointments').innerText = a.length;
+            document.getElementById('stat-doctors').innerText = s.filter(x => x.role.includes('Dr') && x.status === 'On Duty').length;
+            document.getElementById('stat-critical').innerText = p.filter(x => x.status === 'Critical').length;
+            
+            document.querySelector('#recent-patients-table tbody').innerHTML = p.slice(-4).map(x => `<tr><td>${x.name}</td><td>${x.condition}</td><td><span class="badge ${x.status === 'Critical' ? 'badge-danger' : 'badge-success'}">${x.status}</span></td></tr>`).join('');
+            document.querySelector('#staff-roster-table tbody').innerHTML = s.slice(0, 4).map(x => `<tr><td>${x.name}</td><td><span class="badge badge-info">${x.shift}</span></td></tr>`).join('');
+            
+            if(!vitalsChart) {
+                const ctx = document.getElementById('vitalsChart').getContext('2d');
+                vitalsChart = new Chart(ctx, {
                     type: 'line',
-                    data: {
-                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-                        datasets: [{ label: 'Appointments', data: [12, 19, 3, 5, 2, 3, 7], borderColor: '#2563eb' }]
-                    }
+                    data: { labels: Array(20).fill(''), datasets: [{ label: 'ECG Pattern', data: Array(20).fill(70), borderColor: '#ef4444', tension: 0.4, pointRadius: 0 }] },
+                    options: { responsive: true, scales: { y: { min: 40, max: 120, display: false }, x: { display: false } }, plugins: { legend: { display: false } }, animation: false }
                 });
+                setInterval(() => {
+                    const bpm = Math.floor(Math.random() * (85 - 65) + 65);
+                    document.getElementById('live-bpm').innerText = bpm;
+                    vitalsChart.data.datasets[0].data.shift();
+                    vitalsChart.data.datasets[0].data.push(bpm);
+                    vitalsChart.update();
+                }, 1000);
+            }
+        }
 
-                new Chart(ctx2, {
+        function renderCharts() {
+            setTimeout(() => {
+                new Chart(document.getElementById('appointmentsChart'), {
                     type: 'bar',
-                    data: {
-                        labels: ['Aug', 'Sep', 'Oct'],
-                        datasets: [{ label: 'Revenue ($)', data: [50000, 75000, 62000], backgroundColor: '#10b981' }]
-                    }
+                    data: { labels: ['Jan', 'Feb', 'Mar'], datasets: [{ label: 'Bookings', data: [65, 82, 110], backgroundColor: '#3b82f6' }] }
                 });
+                new Chart(document.getElementById('revenueChart'), {
+                    type: 'line',
+                    data: { labels: ['W1', 'W2', 'W3', 'W4'], datasets: [{ label: 'Income', data: [12000, 21000, 18000, 29000], borderColor: '#22c55e', fill: true, backgroundColor: 'rgba(34, 197, 94, 0.1)' }] }
+                });
+            }, 100);
+        }
+
+        // --- CORE ACTIONS ---
+        function addLog(action, user = document.getElementById('user-display').innerText) {
+            const logs = storage.get('logs');
+            logs.push({ time: new Date().toLocaleString(), action, user });
+            storage.set('logs', logs);
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function deleteItem(key, id, refreshFn) {
+            let data = storage.get(key);
+            data = data.filter(item => item.id !== id);
+            storage.set(key, data);
+            renderSection(key);
+        }
+
+        function addPatient() {
+            const name = document.getElementById('p-name').value;
+            const age = document.getElementById('p-age').value;
+            const cond = document.getElementById('p-cond').value;
+            if(!name || !age) return alert('Please fill details');
+            const p = storage.get('patients');
+            p.push({ id: Date.now(), name, age, condition: cond, status: 'Stable' });
+            storage.set('patients', p);
+            addLog(`Registered Patient: ${name}`);
+            closeModal('patient-modal');
+            renderSection('patients');
+        }
+
+        function payInvoice(id) {
+            const bills = storage.get('billing');
+            const b = bills.find(x => x.id === id);
+            if(b) b.status = 'Paid';
+            storage.set('billing', bills);
+            renderSection('billing');
+            addLog(`Processed payment for ${id}`);
+        }
+
+        function loadPrescriptionData() {
+            const p = storage.get('patients');
+            document.getElementById('presc-patient').innerHTML = p.map(x => `<option>${x.name}</option>`).join('');
+        }
+
+        function savePrescription() {
+            const med = document.getElementById('presc-med').value;
+            if(!med) return alert('Enter medication');
+            addLog(`Issued Rx: ${med} for ${document.getElementById('presc-patient').value}`);
+            alert('Prescription successfully sent to Internal Pharmacy.');
+            document.getElementById('presc-med').value = '';
+            document.getElementById('presc-inst').value = '';
+        }
+
+        function searchTable(tid, val) {
+            const rows = document.querySelectorAll(`#${tid} tbody tr`);
+            rows.forEach(r => r.style.display = r.innerText.toLowerCase().includes(val.toLowerCase()) ? '' : 'none');
+        }
+
+        function resetSystem() {
+            if(confirm('Warning: This will clear all changes and restore original sample data. Continue?')) {
+                localStorage.clear();
+                location.reload();
             }
-        };
-
-        const activity = {
-            render() {
-                const data = db.get();
-                const container = document.getElementById('activityLogsContainer');
-                container.innerHTML = data.logs.reverse().map(l => `
-                    <div class="activity-item">
-                        <span class="activity-time">${new Date(l.time).toLocaleTimeString()}</span>
-                        <div>
-                            <strong>${l.action}</strong><br>
-                            <small>By: ${l.user}</small>
-                        </div>
-                    </div>
-                `).join('');
-            }
-        };
-
-        const ui = {
-            closeModal() { document.getElementById('modalOverlay').style.display = 'none'; }
-        };
-
-        // --- INIT ---
-       window.onload = () => {
-
-db.init()
-
-auth.initApp()
-
-
-}
-
+        }
+        // Analytics
+            new Chart(document.getElementById('appsChart'), { type: 'bar', data: { labels: ['Mon','Tue','Wed','Thu','Fri'], datasets: [{ label: 'Appts', data: [12, 19, 15, 22, 30], backgroundColor: '#2563eb' }] } });
+            new Chart(document.getElementById('revChart'), { type: 'line', data: { labels: ['Week 1','Week 2','Week 3','Week 4'], datasets: [{ label: 'Revenue', data: [5000, 7200, 4800, 9500], borderColor: '#10b981' }] } });
     </script>
 </body>
 </html>
