@@ -29,6 +29,7 @@
         #auth-container {
             height: 100vh; display: flex; align-items: center; justify-content: center;
             background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+            padding: 1rem;
         }
         .login-card {
             background: white; padding: 2.5rem; border-radius: 1rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
@@ -62,29 +63,29 @@
         .nav-link:hover, .nav-link.active { background: #1e293b; color: white; }
         .nav-link i { width: 20px; text-align: center; }
 
-        .content { margin-left: var(--sidebar-width); padding: 2rem; width: calc(100% - var(--sidebar-width)); }
+        .content { margin-left: var(--sidebar-width); padding: 2rem; width: calc(100% - var(--sidebar-width)); transition: all 0.3s; }
         .top-bar {
             display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;
             background: white; padding: 1rem 2rem; margin: -2rem -2rem 2rem -2rem; border-bottom: 1px solid var(--border);
         }
 
         /* Dashboard Components */
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
         .stat-card { background: white; padding: 1.5rem; border-radius: 0.75rem; border: 1px solid var(--border); transition: transform 0.2s; }
         .stat-card:hover { transform: translateY(-5px); }
         .stat-card h3 { font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.5rem; }
         .stat-card .value { font-size: 1.875rem; font-weight: 700; }
 
         .card { background: white; border-radius: 0.75rem; border: 1px solid var(--border); margin-bottom: 1.5rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .card-header { padding: 1.25rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #fafafa; }
-        .card-body { padding: 1.25rem; }
+        .card-header { padding: 1.25rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #fafafa; flex-wrap: wrap; gap: 1rem; }
+        .card-body { padding: 1.25rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
-        table { width: 100%; border-collapse: collapse; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
         th { text-align: left; padding: 1rem; border-bottom: 2px solid var(--border); color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.025em; }
         td { padding: 1rem; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
         tr:hover { background-color: #f9fafb; }
 
-        .badge { padding: 0.35rem 0.75rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+        .badge { padding: 0.35rem 0.75rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
         .badge-success { background: #dcfce7; color: #15803d; }
         .badge-danger { background: #fee2e2; color: #b91c1c; }
         .badge-warning { background: #fef3c7; color: #b45309; }
@@ -96,13 +97,55 @@
 
         .modal {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 1000;
+            background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 1000; padding: 1rem;
         }
         .modal-content { background: white; padding: 2rem; border-radius: 1rem; width: 100%; max-width: 500px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
 
-        .vitals-box { display: flex; align-items: center; gap: 0.5rem; color: var(--danger); font-weight: 800; background: #fff1f2; padding: 0.5rem 1rem; border-radius: 0.5rem; }
+        .vitals-box { display: flex; align-items: center; gap: 0.5rem; color: var(--danger); font-weight: 800; background: #fff1f2; padding: 0.5rem 1rem; border-radius: 0.5rem; white-space: nowrap; }
         .pulse { animation: pulse 0.8s infinite; }
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+        /* RESPONSIVE STYLES */
+        @media (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            #dashboard-main-grid { grid-template-columns: 1fr !important; }
+        }
+
+        @media (max-width: 768px) {
+            :root { --sidebar-width: 0px; }
+            .sidebar {
+                width: 100%; height: 70px; top: auto; bottom: 0; left: 0; 
+                padding: 0; flex-direction: row; display: flex; 
+                border-top: 1px solid var(--border); background: #0f172a;
+            }
+            .sidebar-brand { display: none; }
+            #sidebar-nav { display: flex; width: 100%; height: 100%; overflow-x: auto; scrollbar-width: none; }
+            #sidebar-nav::-webkit-scrollbar { display: none; }
+            .nav-link { 
+                flex-direction: column; flex: 1; min-width: 70px;
+                padding: 10px 5px; font-size: 0.7rem; gap: 5px; 
+                margin-bottom: 0; border-radius: 0; justify-content: center;
+            }
+            .nav-link i { font-size: 1.2rem; width: auto; margin: 0; }
+            
+            .content { margin-left: 0; padding: 1rem; padding-bottom: 90px; width: 100%; }
+            .top-bar { flex-direction: column; gap: 1rem; align-items: stretch; margin-bottom: 1.5rem; }
+            .top-bar > div:last-child { justify-content: space-between; display: flex; align-items: center; }
+
+            .stats-grid { grid-template-columns: 1fr; }
+            .modal-content { width: 95%; padding: 1.5rem; }
+            
+            .card-header input { width: 100% !important; margin-bottom: 10px; }
+            .card-header { flex-direction: column; align-items: stretch; }
+            
+            canvas { width: 100% !important; height: auto !important; }
+        }
+
+        @media (max-width: 480px) {
+            .top-bar h2 { font-size: 1.25rem; }
+            .vitals-box { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
+            .stat-card .value { font-size: 1.5rem; }
+        }
     </style>
 </head>
 <body>
@@ -140,35 +183,35 @@
                 <span>Medivance</span>
             </div>
             <nav id="sidebar-nav">
-                <a class="nav-link active" data-section="dashboard"><i class="fas fa-chart-pie"></i> Dashboard</a>
-                <a class="nav-link" data-section="patients"><i class="fas fa-user-injured"></i> Patients</a>
-                <a class="nav-link" data-section="appointments"><i class="fas fa-calendar-alt"></i> Appointments</a>
-                <a class="nav-link" data-section="staff"><i class="fas fa-users-cog"></i> Staff Management</a>
-                <a class="nav-link" data-section="pharmacy"><i class="fas fa-pills"></i> Pharmacy</a>
-                <a class="nav-link" data-section="laboratory"><i class="fas fa-flask"></i> Laboratory</a>
-                <a class="nav-link" data-section="billing"><i class="fas fa-file-invoice-dollar"></i> Billing & Payroll</a>
-                <a class="nav-link" data-section="ward"><i class="fas fa-procedures"></i> Ward Management</a>
-                <a class="nav-link" data-section="emergency"><i class="fas fa-ambulance"></i> Emergency</a>
-                <a class="nav-link" data-section="prescription"><i class="fas fa-prescription"></i> Prescription Pad</a>
-                <a class="nav-link" data-section="analytics"><i class="fas fa-chart-line"></i> Analytics</a>
-                <a class="nav-link" data-section="logs"><i class="fas fa-history"></i> Activity Logs</a>
-                <a class="nav-link" data-section="settings"><i class="fas fa-cog"></i> Settings</a>
+                <a class="nav-link active" data-section="dashboard"><i class="fas fa-chart-pie"></i> <span>Dashboard</span></a>
+                <a class="nav-link" data-section="patients"><i class="fas fa-user-injured"></i> <span>Patients</span></a>
+                <a class="nav-link" data-section="appointments"><i class="fas fa-calendar-alt"></i> <span>Apps</span></a>
+                <a class="nav-link" data-section="staff"><i class="fas fa-users-cog"></i> <span>Staff</span></a>
+                <a class="nav-link" data-section="pharmacy"><i class="fas fa-pills"></i> <span>Rx</span></a>
+                <a class="nav-link" data-section="laboratory"><i class="fas fa-flask"></i> <span>Lab</span></a>
+                <a class="nav-link" data-section="billing"><i class="fas fa-file-invoice-dollar"></i> <span>Bills</span></a>
+                <a class="nav-link" data-section="ward"><i class="fas fa-procedures"></i> <span>Ward</span></a>
+                <a class="nav-link" data-section="emergency"><i class="fas fa-ambulance"></i> <span>ER</span></a>
+                <a class="nav-link" data-section="prescription"><i class="fas fa-prescription"></i> <span>Script</span></a>
+                <a class="nav-link" data-section="analytics"><i class="fas fa-chart-line"></i> <span>Stats</span></a>
+                <a class="nav-link" data-section="logs"><i class="fas fa-history"></i> <span>Logs</span></a>
+                <a class="nav-link" data-section="settings"><i class="fas fa-cog"></i> <span>Settings</span></a>
             </nav>
         </aside>
 
         <main class="content">
             <header class="top-bar">
                 <h2 id="section-title">Dashboard</h2>
-                <div style="display: flex; align-items: center; gap: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
                     <div class="vitals-box">
                         <i class="fas fa-heartbeat pulse"></i> <span id="live-bpm">72</span> BPM
                     </div>
-                    <div style="text-align: right;">
+                    <div style="text-align: right; flex-grow: 1;">
                         <div id="user-display" style="font-weight: 700; color: var(--primary);">Administrator</div>
                         <div style="font-size: 0.75rem; color: var(--text-muted);">Main Campus</div>
                     </div>
-                    <button onclick="logout()" class="btn" style="background: #fee2e2; color: #b91c1c; padding: 0.5rem 1rem; border: 1px solid #fecaca;">
-                        <i class="fas fa-sign-out-alt"></i> Logout
+                    <button onclick="logout()" class="btn" style="background: #fee2e2; color: #b91c1c; padding: 0.5rem 1rem; border: 1px solid #fecaca; width: auto;">
+                        <i class="fas fa-sign-out-alt"></i>
                     </button>
                 </div>
             </header>
@@ -180,31 +223,41 @@
                     <div class="stat-card"><h3>Doctors Duty</h3><div class="value" id="stat-doctors">0</div></div>
                     <div class="stat-card"><h3>Critical Alerts</h3><div class="value" style="color: var(--danger)" id="stat-critical">0</div></div>
                 </div>
-                <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem;">
+                <div id="dashboard-main-grid" style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem;">
                     <div class="card">
                         <div class="card-header">Recent Patient Admissions</div>
-                        <div class="card-body"><table id="recent-patients-table"><thead><tr><th>Name</th><th>Condition</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+                        <div class="card-body">
+                            <table id="recent-patients-table">
+                                <thead><tr><th>Name</th><th>Condition</th><th>Status</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
                     </div>
                     <div class="card">
                         <div class="card-header">Current Staff Shift</div>
-                        <div class="card-body"><table id="staff-roster-table"><thead><tr><th>Staff</th><th>Shift</th></tr></thead><tbody></tbody></table></div>
+                        <div class="card-body">
+                            <table id="staff-roster-table">
+                                <thead><tr><th>Staff</th><th>Shift</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
                 <div class="card">
                     <div class="card-header">Live ICU Patient Vitals (Simulated)</div>
-                    <div class="card-body"><canvas id="vitalsChart" height="80"></canvas></div>
+                    <div class="card-body"><canvas id="vitalsChart" height="150"></canvas></div>
                 </div>
             </section>
 
             <section id="patients" class="section">
                 <div class="card">
                     <div class="card-header">
-                        <input type="text" class="form-control" style="width: 350px;" placeholder="Search by name, ID or condition..." onkeyup="searchTable('patient-table', this.value)">
-                        <button class="btn btn-primary" onclick="openModal('patient-modal')"><i class="fas fa-plus"></i> New Patient</button>
+                        <input type="text" class="form-control" style="width: 350px;" placeholder="Search..." onkeyup="searchTable('patient-table', this.value)">
+                        <button class="btn btn-primary" onclick="openModal('patient-modal')" style="width: auto;"><i class="fas fa-plus"></i> New</button>
                     </div>
                     <div class="card-body">
                         <table id="patient-table">
-                            <thead><tr><th>Patient Name</th><th>Age</th><th>Condition</th><th>Current Status</th><th>Actions</th></tr></thead>
+                            <thead><tr><th>Name</th><th>Age</th><th>Condition</th><th>Status</th><th>Actions</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>
@@ -228,7 +281,7 @@
                     <div class="card-header">Invoice Management</div>
                     <div class="card-body">
                         <table id="billing-table">
-                            <thead><tr><th>Invoice #</th><th>Patient</th><th>Amount</th><th>Payment Status</th><th>Action</th></tr></thead>
+                            <thead><tr><th>Invoice #</th><th>Patient</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>
@@ -263,7 +316,7 @@
                 <div class="card">
                     <div class="card-header">Lab Reports & Status</div>
                     <div class="card-body">
-                        <table id="lab table">
+                        <table id="laboratory-table">
                             <thead><tr><th>Patient</th><th>Required Test</th><th>Progress</th><th>Result Summary</th></tr></thead>
                             <tbody></tbody>
                         </table>
@@ -308,7 +361,7 @@
             </section>
 
            <section id="analytics" class="section">
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:1.5rem;">
                     <div class="card"><div class="card-header">Appointments Trend</div><div class="card-body"><canvas id="appsChart"></canvas></div></div>
                     <div class="card"><div class="card-header">Hospital Revenue</div><div class="card-body"><canvas id="revChart"></canvas></div></div>
                 </div>
@@ -327,7 +380,7 @@
             </section>
 
             <section id="settings" class="section">
-                <div class="card" style="max-width: 600px;">
+                <div class="card" style="max-width: 600px; margin: auto;">
                     <div class="card-header">General Hospital Settings</div>
                     <div class="card-body">
                         <div class="form-group"><label>Institutional Name</label><input type="text" class="form-control" id="hosp-name" value="Medivance General Hospital"></div>
@@ -335,9 +388,9 @@
                             <label>Regional Timezone</label>
                             <select class="form-control"><option>UTC +00:00 (GMT)</option><option>EST -05:00</option></select>
                         </div>
-                        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
-                            <button class="btn btn-primary" onclick="alert('Configuration Saved Successfully')">Save Settings</button>
-                            <button class="btn" style="background: var(--danger); color: white;" onclick="resetSystem()">Factory Reset Data</button>
+                        <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;">
+                            <button class="btn btn-primary" onclick="alert('Configuration Saved Successfully')" style="flex:1; width: auto;">Save Settings</button>
+                            <button class="btn" style="background: var(--danger); color: white; flex:1; width: auto;" onclick="resetSystem()">Factory Reset Data</button>
                         </div>
                     </div>
                 </div>
@@ -352,36 +405,22 @@
             <div class="form-group"><label>Age</label><input type="number" id="p-age" class="form-control"></div>
             <div class="form-group"><label>Initial Diagnosis</label><input type="text" id="p-cond" class="form-control"></div>
             <div style="display: flex; gap: 1rem; margin-top: 1rem;">
-                <button class="btn btn-primary" onclick="addPatient()">Confirm Registration</button>
-                <button class="btn" style="background: #e2e8f0;" onclick="closeModal('patient-modal')">Discard</button>
+                <button class="btn btn-primary" onclick="addPatient()" style="width: auto;">Confirm</button>
+                <button class="btn" style="background: #e2e8f0; width: auto;" onclick="closeModal('patient-modal')">Discard</button>
             </div>
         </div>
     </div>
 
 
     <script>
+        const rolePermissions = {
+            Admin: ['dashboard','patients','appointments','staff','pharmacy','laboratory','billing','ward','emergency','prescription','analytics','logs','settings'],
+            Doctor: ['dashboard','patients','appointments','laboratory','prescription','emergency'],
+            Nurse: ['dashboard','patients','ward','emergency']
+        };
 
-        // --- ROLE PERMISSIONS ---
-const rolePermissions = {
-    Admin: [
-        'dashboard','patients','appointments','staff','pharmacy',
-        'laboratory','billing','ward','emergency','prescription',
-        'analytics','logs','settings'
-    ],
-    Doctor: [
-        'dashboard','patients','appointments','laboratory',
-        'prescription','emergency'
-    ],
-    Nurse: [
-        'dashboard','patients','ward','emergency'
-    ]
-};
+        let currentUserRole = '';
 
-// Store current logged-in role
-let currentUserRole = '';
-
-
-        // --- UPGRADED SAMPLE DATA ---
         const initialData = {
             patients: [
                 { id: 1, name: "Johnathan Doe", age: 45, condition: "Severe Hypertension", status: "Stable" },
@@ -442,7 +481,6 @@ let currentUserRole = '';
             set: (key, val) => localStorage.setItem(key, JSON.stringify(val))
         };
 
-        // Initialize Database on startup
         function bootstrapData() {
             Object.keys(initialData).forEach(key => {
                 if (!localStorage.getItem(key)) {
@@ -452,7 +490,6 @@ let currentUserRole = '';
         }
         bootstrapData();
 
-        // --- AUTH LOGIC ---
         document.getElementById('login-form').onsubmit = (e) => {
             e.preventDefault();
             const email = document.getElementById('login-email').value;
@@ -463,37 +500,31 @@ let currentUserRole = '';
             else if(email === 'nurse@hospital.com' && pass === 'nurse123') role = 'Nurse';
             
             if(role) {
-    currentUserRole = role; // ✅ ADD THIS LINE
-
+                currentUserRole = role;
                 document.getElementById('auth-container').style.display = 'none';
                 document.getElementById('main-layout').style.display = 'block';
                 document.getElementById('user-display').innerText = role + " Account";
-
-                 applyRoleAccess(); // 👈 HERE
-                 
+                applyRoleAccess();
                 addLog('User Login Successful', role);
                 initDashboard();
                 renderSection('dashboard');
-            } else { alert('Incorrect credentials. Please check the hints below the login form.'); }
+            } else { alert('Incorrect credentials. Check the demo login hints.'); }
         };
 
         function logout() { location.reload(); }
 
         function applyRoleAccess() {
-    const allowedSections = rolePermissions[currentUserRole];
-
-    document.querySelectorAll('.nav-link').forEach(link => {
-        const section = link.getAttribute('data-section');
-
-        if (!allowedSections.includes(section)) {
-            link.style.display = 'none';
-        } else {
-            link.style.display = 'flex';
+            const allowedSections = rolePermissions[currentUserRole];
+            document.querySelectorAll('.nav-link').forEach(link => {
+                const section = link.getAttribute('data-section');
+                if (!allowedSections.includes(section)) {
+                    link.style.display = 'none';
+                } else {
+                    link.style.display = 'flex';
+                }
+            });
         }
-    });
-}
 
-        // --- NAVIGATION & RENDERING ---
         document.querySelectorAll('.nav-link').forEach(link => {
             link.onclick = function() {
                 const sectionId = this.getAttribute('data-section');
@@ -501,35 +532,37 @@ let currentUserRole = '';
                 this.classList.add('active');
                 document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
                 document.getElementById(sectionId).classList.add('active');
-                document.getElementById('section-title').innerText = this.innerText;
+                document.getElementById('section-title').innerText = this.querySelector('span').innerText;
                 renderSection(sectionId);
             };
         });
 
         function renderSection(id) {
             const allowedSections = rolePermissions[currentUserRole];
-if (!allowedSections.includes(id)) {
-    alert('Access Denied 🚫');
-    return;
-}
+            if (!allowedSections.includes(id)) return;
+            
+            if (id === 'dashboard') {
+                initDashboard();
+                return;
+            }
+
             const container = document.querySelector(`#${id}-table tbody`) || document.querySelector(`#${id} tbody`);
             const data = storage.get(id);
-            if (!container || !data) return;
+            if (!container && id !== 'analytics' && id !== 'prescription') return;
 
             let html = '';
             if (id === 'patients') {
-                html = data.map(p => `<tr><td>${p.name}</td><td>${p.age}</td><td>${p.condition}</td><td><span class="badge ${p.status === 'Critical' ? 'badge-danger' : 'badge-success'}">${p.status}</span></td><td><button onclick="deleteItem('patients', ${p.id}, 'renderPatients')" style="color:var(--danger); border:none; background:none; cursor:pointer;"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+                html = data.map(p => `<tr><td>${p.name}</td><td>${p.age}</td><td>${p.condition}</td><td><span class="badge ${p.status === 'Critical' ? 'badge-danger' : 'badge-success'}">${p.status}</span></td><td><button onclick="deleteItem('patients', ${p.id})" style="color:var(--danger); border:none; background:none; cursor:pointer;"><i class="fas fa-trash"></i></button></td></tr>`).join('');
             } else if (id === 'pharmacy') {
                 html = data.map(d => {
                     const expired = new Date(d.expiry) < new Date();
                     let status = '<span class="badge badge-success">Available</span>';
                     if(expired) status = '<span class="badge badge-danger">Expired</span>';
                     else if(d.stock < 10) status = '<span class="badge badge-danger">Low Stock</span>';
-                    else if(d.stock < 30) status = '<span class="badge badge-warning">Running Low</span>';
                     return `<tr><td>${d.drug}</td><td>${d.stock} Units</td><td>${d.expiry}</td><td>${status}</td></tr>`;
                 }).join('');
             } else if (id === 'billing') {
-                html = data.map(b => `<tr><td>${b.id}</td><td>${b.patient}</td><td>$${b.amount}</td><td><span class="badge ${b.status === 'Paid' ? 'badge-success' : 'badge-warning'}">${b.status}</span></td><td>${b.status === 'Unpaid' ? `<button onclick="payInvoice('${b.id}')" class="btn" style="padding:2px 8px; font-size:10px; background:var(--primary); color:white;">Pay</button>` : '-'}</td></tr>`).join('');
+                html = data.map(b => `<tr><td>${b.id}</td><td>${b.patient}</td><td>$${b.amount}</td><td><span class="badge ${b.status === 'Paid' ? 'badge-success' : 'badge-warning'}">${b.status}</span></td><td>${b.status === 'Unpaid' ? `<button onclick="payInvoice('${b.id}')" class="btn" style="padding:4px 8px; font-size:10px; background:var(--primary); color:white; width:auto;">Pay</button>` : '-'}</td></tr>`).join('');
             } else if (id === 'staff') {
                 html = data.map(s => `<tr><td>${s.name}</td><td>${s.role}</td><td>${s.dept}</td><td>${s.shift}</td><td><span class="badge ${s.status === 'On Duty' ? 'badge-success' : 'badge-info'}">${s.status}</span></td></tr>`).join('');
             } else if (id === 'laboratory') {
@@ -544,34 +577,39 @@ if (!allowedSections.includes(id)) {
                 html = data.slice().reverse().map(l => `<tr><td>${l.time}</td><td>${l.action}</td><td>${l.user}</td></tr>`).join('');
             } else if (id === 'prescription') {
                 loadPrescriptionData();
-                return;
             } else if (id === 'analytics') {
                 renderCharts();
-                return;
             }
-            container.innerHTML = html;
+            if(container) container.innerHTML = html;
         }
 
-        // --- DASHBOARD HELPERS ---
         let vitalsChart;
         function initDashboard() {
             const p = storage.get('patients');
             const a = storage.get('appointments');
             const s = storage.get('staff');
+            
             document.getElementById('stat-patients').innerText = p.length;
             document.getElementById('stat-appointments').innerText = a.length;
             document.getElementById('stat-doctors').innerText = s.filter(x => x.role.includes('Dr') && x.status === 'On Duty').length;
             document.getElementById('stat-critical').innerText = p.filter(x => x.status === 'Critical').length;
             
-            document.querySelector('#recent-patients-table tbody').innerHTML = p.slice(-4).map(x => `<tr><td>${x.name}</td><td>${x.condition}</td><td><span class="badge ${x.status === 'Critical' ? 'badge-danger' : 'badge-success'}">${x.status}</span></td></tr>`).join('');
-            document.querySelector('#staff-roster-table tbody').innerHTML = s.slice(0, 4).map(x => `<tr><td>${x.name}</td><td><span class="badge badge-info">${x.shift}</span></td></tr>`).join('');
+            const recentTable = document.querySelector('#recent-patients-table tbody');
+            if(recentTable) {
+                recentTable.innerHTML = p.slice(-4).reverse().map(x => `<tr><td>${x.name}</td><td>${x.condition}</td><td><span class="badge ${x.status === 'Critical' ? 'badge-danger' : 'badge-success'}">${x.status}</span></td></tr>`).join('');
+            }
+            
+            const staffRoster = document.querySelector('#staff-roster-table tbody');
+            if(staffRoster) {
+                staffRoster.innerHTML = s.slice(0, 4).map(x => `<tr><td>${x.name}</td><td><span class="badge badge-info">${x.shift}</span></td></tr>`).join('');
+            }
             
             if(!vitalsChart) {
                 const ctx = document.getElementById('vitalsChart').getContext('2d');
                 vitalsChart = new Chart(ctx, {
                     type: 'line',
-                    data: { labels: Array(20).fill(''), datasets: [{ label: 'ECG Pattern', data: Array(20).fill(70), borderColor: '#ef4444', tension: 0.4, pointRadius: 0 }] },
-                    options: { responsive: true, scales: { y: { min: 40, max: 120, display: false }, x: { display: false } }, plugins: { legend: { display: false } }, animation: false }
+                    data: { labels: Array(20).fill(''), datasets: [{ label: 'Heart Rate', data: Array(20).fill(72), borderColor: '#ef4444', tension: 0.4, pointRadius: 0, fill: false }] },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 40, max: 120, display: false }, x: { display: false } }, plugins: { legend: { display: false } }, animation: false }
                 });
                 setInterval(() => {
                     const bpm = Math.floor(Math.random() * (85 - 65) + 65);
@@ -584,19 +622,9 @@ if (!allowedSections.includes(id)) {
         }
 
         function renderCharts() {
-            setTimeout(() => {
-                new Chart(document.getElementById('appointmentsChart'), {
-                    type: 'bar',
-                    data: { labels: ['Jan', 'Feb', 'Mar'], datasets: [{ label: 'Bookings', data: [65, 82, 110], backgroundColor: '#3b82f6' }] }
-                });
-                new Chart(document.getElementById('revenueChart'), {
-                    type: 'line',
-                    data: { labels: ['W1', 'W2', 'W3', 'W4'], datasets: [{ label: 'Income', data: [12000, 21000, 18000, 29000], borderColor: '#22c55e', fill: true, backgroundColor: 'rgba(34, 197, 94, 0.1)' }] }
-                });
-            }, 100);
+            // Already initialized at the bottom of the script
         }
 
-        // --- CORE ACTIONS ---
         function addLog(action, user = document.getElementById('user-display').innerText) {
             const logs = storage.get('logs');
             logs.push({ time: new Date().toLocaleString(), action, user });
@@ -606,7 +634,7 @@ if (!allowedSections.includes(id)) {
         function openModal(id) { document.getElementById(id).style.display = 'flex'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
-        function deleteItem(key, id, refreshFn) {
+        function deleteItem(key, id) {
             let data = storage.get(key);
             data = data.filter(item => item.id !== id);
             storage.set(key, data);
@@ -632,19 +660,20 @@ if (!allowedSections.includes(id)) {
             if(b) b.status = 'Paid';
             storage.set('billing', bills);
             renderSection('billing');
-            addLog(`Processed payment for ${id}`);
+            addLog(`Processed payment: ${id}`);
         }
 
         function loadPrescriptionData() {
             const p = storage.get('patients');
-            document.getElementById('presc-patient').innerHTML = p.map(x => `<option>${x.name}</option>`).join('');
+            const sel = document.getElementById('presc-patient');
+            if(sel) sel.innerHTML = p.map(x => `<option>${x.name}</option>`).join('');
         }
 
         function savePrescription() {
             const med = document.getElementById('presc-med').value;
             if(!med) return alert('Enter medication');
             addLog(`Issued Rx: ${med} for ${document.getElementById('presc-patient').value}`);
-            alert('Prescription successfully sent to Internal Pharmacy.');
+            alert('Prescription successfully sent to Pharmacy.');
             document.getElementById('presc-med').value = '';
             document.getElementById('presc-inst').value = '';
         }
@@ -660,9 +689,10 @@ if (!allowedSections.includes(id)) {
                 location.reload();
             }
         }
-        // Analytics
-            new Chart(document.getElementById('appsChart'), { type: 'bar', data: { labels: ['Mon','Tue','Wed','Thu','Fri'], datasets: [{ label: 'Appts', data: [12, 19, 15, 22, 30], backgroundColor: '#2563eb' }] } });
-            new Chart(document.getElementById('revChart'), { type: 'line', data: { labels: ['Week 1','Week 2','Week 3','Week 4'], datasets: [{ label: 'Revenue', data: [5000, 7200, 4800, 9500], borderColor: '#10b981' }] } });
+
+        // Analytics Charts
+        new Chart(document.getElementById('appsChart'), { type: 'bar', options: { responsive: true }, data: { labels: ['Mon','Tue','Wed','Thu','Fri'], datasets: [{ label: 'Appts', data: [12, 19, 15, 22, 30], backgroundColor: '#2563eb' }] } });
+        new Chart(document.getElementById('revChart'), { type: 'line', options: { responsive: true }, data: { labels: ['Week 1','Week 2','Week 3','Week 4'], datasets: [{ label: 'Revenue', data: [5000, 7200, 4800, 9500], borderColor: '#10b981', fill: true, backgroundColor: 'rgba(16, 185, 129, 0.1)' }] } });
     </script>
 </body>
 </html>
